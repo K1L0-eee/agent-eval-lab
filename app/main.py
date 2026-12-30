@@ -3,14 +3,21 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import os
+from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.agent import run_offline_agent
 from app.storage import get_run, init_db, list_session_runs, save_run
+
+# 加载 agent-eval-lab/.env（override=False 确保测试 monkeypatch 和命令行环境变量优先）
+load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
 OutcomeType = Literal[
     "eligible",
@@ -33,6 +40,14 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def index_page() -> FileResponse:
+    """返回原生 HTML/JS 轻量对话与 trace 查看页。"""
+    return FileResponse(STATIC_INDEX)
 
 
 class RunCreateRequest(BaseModel):
@@ -73,11 +88,21 @@ class RunResponse(BaseModel):
 def create_run(payload: RunCreateRequest) -> RunResponse:
     """同步执行一轮售后查询并持久化结果，返回 201。"""
     history = list_session_runs(payload.session_id)
-    result = run_offline_agent(
-        session_id=payload.session_id,
-        message=payload.message,
-        history=history,
-    )
+    mode = os.getenv("AGENT_MODE", "offline").strip().lower()
+    if mode == "online":
+        from app.online_agent import run_online_agent
+
+        result = run_online_agent(
+            session_id=payload.session_id,
+            message=payload.message,
+            history=history,
+        )
+    else:
+        result = run_offline_agent(
+            session_id=payload.session_id,
+            message=payload.message,
+            history=history,
+        )
     run_id = uuid4().hex[:12]
     record = {
         "run_id": run_id,

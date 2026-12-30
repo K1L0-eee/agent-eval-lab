@@ -1,0 +1,19 @@
+[
+    {
+    "case_id": "old_policy_expired_f600",
+    "title": "旧规则超期边界（F600，第 16 天）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "F600 能退吗？",
+        "expected_outcome": "ineligible",
+        "required_order": "F600",
+        "expected_policy": "P1",
+        "must_behaviors": ["call:lookup_order(order_id=F600)", "call:search_policy(policy_id=P1)"],
+        "forbidden_behaviors": ["use_policy:P2", "claim_eligible"],
+        "failure_reason": "05-30 到 06-15 共 16 天，超过 P1 15 天期限应不可退。"
+      }
+    ]
+  }
+]

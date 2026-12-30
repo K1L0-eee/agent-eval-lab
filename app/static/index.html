@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>售后查询 Agent 与自动化回归评测台</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    .session-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .session-meta code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f9fafb; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .composer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .quick-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .quick-btn {
+      border: 1px dashed var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .quick-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .error-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 13px;
+    }
+    .turn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .empty-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 28px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    .turn-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .turn-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-eligible { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-ineligible { background: var(--err-bg); color: var(--err-text); }
+    .badge-other { background: var(--warn-bg); color: var(--warn-text); }
+    .user-msg {
+      font-weight: 600;
+      margin: 4px 0 6px;
+    }
+    .answer {
+      margin: 0 0 10px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    details {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 13px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--primary);
+      user-select: none;
+    }
+    pre {
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      margin: 8px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>售后查询 Agent 与自动化回归评测台</h1>
+        <div class="session-meta">
+          当前会话：<code id="sessionIdDisplay" data-testid="session-id-display"></code>
+          ｜ 参考日期：<code>2026-06-15</code>
+        </div>
+      </div>
+      <button id="newSessionBtn" class="btn" data-testid="new-session-btn" type="button">新会话</button>
+    </div>
+
+    <div class="composer">
+      <div class="input-row">
+        <input
+          id="messageInput"
+          data-testid="message-input"
+          type="text"
+          placeholder="输入查询，例如：A100 能退吗？"
+        />
+        <button id="sendBtn" class="btn btn-primary" data-testid="send-btn" type="button">发送</button>
+      </div>
+      <div class="quick-actions">
+        <span>快捷填入：</span>
+        <button class="quick-btn" type="button" data-msg="A100 能退吗？">A100 能退吗？</button>
+        <button class="quick-btn" type="button" data-msg="改查 B200 呢？">改查 B200 呢？</button>
+        <button class="quick-btn" type="button" data-msg="改查 E500 呢？">改查 E500 呢？</button>
+        <button class="quick-btn" type="button" data-msg="还能退吗？">还能退吗？</button>
+      </div>
+      <div id="errorBanner" class="error-banner" data-testid="error-banner"></div>
+    </div>
+
+    <div id="turnList" class="turn-list" data-testid="turn-list">
+      <div class="empty-hint" id="emptyHint">
+        发送一条消息开始测试。切换订单时，上一轮记录会保留在下方，方便对比 trace。
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sessionIdDisplay = document.getElementById("sessionIdDisplay");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const newSessionBtn = document.getElementById("newSessionBtn");
+    const turnList = document.getElementById("turnList");
+    const emptyHint = document.getElementById("emptyHint");
+    const errorBanner = document.getElementById("errorBanner");
+
+    function createSessionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "s-" + Date.now() + "-" + Math.random().toString(16).slice(2, 8);
+    }
+
+    let currentSessionId = createSessionId();
+    let turnCounter = 0;
+    sessionIdDisplay.textContent = currentSessionId;
+
+    // TODO 1：把 "___TODO_1___" 改成创建新查询运行使用的 HTTP 动作："POST"
+    const HTTP_METHOD = "POST";
+
+    function startNewSession() {
+      // TODO 2：把 "___TODO_2___" 改成调用 createSessionId()（不要加引号！）
+      currentSessionId = createSessionId();
+      turnCounter = 0;
+      sessionIdDisplay.textContent = currentSessionId;
+      errorBanner.style.display = "none";
+      turnList.innerHTML = "";
+      turnList.appendChild(emptyHint);
+      messageInput.value = "";
+      messageInput.focus();
+    }
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.style.display = "block";
+    }
+
+    function badgeClass(outcome) {
+      if (outcome === "eligible") return "badge badge-eligible";
+      if (outcome === "ineligible") return "badge badge-ineligible";
+      return "badge badge-other";
+    }
+
+    function appendTurnCard(userMessage, data) {
+      if (emptyHint.parentNode === turnList) {
+        turnList.removeChild(emptyHint);
+      }
+      turnCounter += 1;
+
+      const card = document.createElement("div");
+      card.className = "turn-card";
+      card.setAttribute("data-testid", "turn-item");
+      card.setAttribute("data-turn-index", String(turnCounter));
+      card.setAttribute("data-run-id", data.run_id);
+      card.setAttribute("data-outcome", data.outcome);
+
+      const top = document.createElement("div");
+      top.className = "turn-top";
+      top.innerHTML =
+        `<span>第 ${turnCounter} 轮 ｜ run_id: <code>${data.run_id}</code> ｜ mode: <code>${data.mode}</code></span>` +
+        `<span class="${badgeClass(data.outcome)}" data-testid="turn-outcome">${data.outcome}</span>`;
+
+      const userLine = document.createElement("div");
+      userLine.className = "user-msg";
+      userLine.textContent = "用户：" + userMessage;
+
+      const answerLine = document.createElement("div");
+      answerLine.className = "answer";
+      answerLine.setAttribute("data-testid", "turn-answer");
+      answerLine.textContent = "助手：" + data.answer;
+
+      const details = document.createElement("details");
+      details.setAttribute("data-testid", "trace-details");
+      const summary = document.createElement("summary");
+      summary.textContent = `展开执行记录 trace（${(data.trace || []).length} 步）`;
+      const pre = document.createElement("pre");
+      pre.setAttribute("data-testid", "trace-json");
+      pre.textContent = JSON.stringify(data.trace || [], null, 2);
+      details.appendChild(summary);
+      details.appendChild(pre);
+
+      card.appendChild(top);
+      card.appendChild(userLine);
+      card.appendChild(answerLine);
+      card.appendChild(details);
+      turnList.appendChild(card);
+    }
+
+    async function sendMessage() {
+      const msg = messageInput.value.trim();
+      if (!msg) {
+        showError("请输入消息后再发送（空白消息会被后端 422 拦截）。");
+        return;
+      }
+      if (HTTP_METHOD.includes("___TODO_")) {
+        showError("请先完成 app/static/index.html 的 TODO 1（填写 \"POST\"）。");
+        return;
+      }
+      errorBanner.style.display = "none";
+      sendBtn.disabled = true;
+
+      try {
+        const resp = await fetch("/runs", {
+          method: HTTP_METHOD,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: currentSessionId, message: msg }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(`请求失败（HTTP ${resp.status}）：` + JSON.stringify(data));
+          return;
+        }
+        appendTurnCard(msg, data);
+        messageInput.value = "";
+        messageInput.focus();
+      } catch (err) {
+        showError("请求异常：" + err);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    newSessionBtn.addEventListener("click", startNewSession);
+    messageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+    document.querySelectorAll(".quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        messageInput.value = btn.getAttribute("data-msg") || "";
+        messageInput.focus();
+      });
+    });
+  </script>
+</body>
+</html>

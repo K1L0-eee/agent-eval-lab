@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "generated_at": "2026-12-29T10:14:19.087085+00:00",
+    "cases_path": "cases\\my_extra_cases.json",
+    "dataset_version": "v1-12cases",
+    "reference_date": "2026-06-15",
+    "mode": "offline",
+    "model_id": "offline-stub",
+    "inject_stale_order_bug": false,
+    "change_note": "基线离线回归（INJECT_STALE_ORDER_BUG=0，含每例独立的工具超时注入）"
+  },
+  "summary": {
+    "attempted": 1,
+    "completed": 1,
+    "service_errors": 0,
+    "fact_passed": 1,
+    "behavior_passed": 1,
+    "case_passed": 1,
+    "fact_rate_completed": "1/1",
+    "behavior_rate_completed": "1/1",
+    "case_rate_completed": "1/1",
+    "case_rate_attempted": "1/1"
+  },
+  "cases": [
+    {
+      "case_id": "old_policy_expired_f600",
+      "title": "旧规则超期边界（F600，第 16 天）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "1f3c1400be50",
+          "session_id": "0737da5b-3769-4358-8898-52b90bb83bf0",
+          "answer": "订单 F600 不可退货。签收日期为 2026-05-30，截至 2026-06-15 已签收第 16 天，超出P1规定的 15 天退货期。依据：规则 P1：2026-06-01 前签收的订单，签收后 15 天内可退（含第 15 天）。",
+          "outcome": "ineligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "F600"
+              },
+              "summary": "order_id=F600, status=delivered, signed_on=2026-05-30",
+              "status": "ok",
+              "latency_ms": 0.019
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-05-30"
+              },
+              "summary": "policy_id=P1, window_days=15",
+              "status": "ok",
+              "latency_ms": 0.022
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    }
+  ]
+}

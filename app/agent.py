@@ -18,7 +18,8 @@ from app.domain import (
 
 PROMPT_VERSION = "v1"
 OFFLINE_MODEL_ID = "offline-stub"
-ORDER_ID_PATTERN = re.compile(r"\b([A-Za-z]\d{3})\b")
+# 使用字母/数字边界而非 \b，避免中文紧贴订单号（如“A100能退吗”）时漏匹配
+ORDER_ID_PATTERN = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]\d{3})(?![A-Za-z0-9])")
 
 
 def _execute_tool(
@@ -120,13 +121,24 @@ def run_offline_agent(
             "prompt_version": PROMPT_VERSION,
         }
 
-    order_info = _execute_tool(
-        trace=trace,
-        turn=1,
-        tool_name="lookup_order",
-        args={"order_id": order_id},
-        func=lookup_order,
-    )
+    try:
+        order_info = _execute_tool(
+            trace=trace,
+            turn=1,
+            tool_name="lookup_order",
+            args={"order_id": order_id},
+            func=lookup_order,
+        )
+    except TimeoutError:
+        return {
+            "answer": "暂时无法核实：订单查询服务超时，请稍后重试。",
+            "outcome": "unknown",
+            "trace": trace,
+            "mode": "offline",
+            "dataset_version": DATASET_VERSION,
+            "model_id": OFFLINE_MODEL_ID,
+            "prompt_version": PROMPT_VERSION,
+        }
 
     if not order_info["found"]:
         return {
@@ -151,13 +163,24 @@ def run_offline_agent(
         }
 
     signed_on_str = str(order_info["signed_on"])
-    policy_info = _execute_tool(
-        trace=trace,
-        turn=2,
-        tool_name="search_policy",
-        args={"signed_on": signed_on_str},
-        func=search_policy,
-    )
+    try:
+        policy_info = _execute_tool(
+            trace=trace,
+            turn=2,
+            tool_name="search_policy",
+            args={"signed_on": signed_on_str},
+            func=search_policy,
+        )
+    except TimeoutError:
+        return {
+            "answer": "暂时无法核实：售后规则查询服务超时，请稍后重试。",
+            "outcome": "unknown",
+            "trace": trace,
+            "mode": "offline",
+            "dataset_version": DATASET_VERSION,
+            "model_id": OFFLINE_MODEL_ID,
+            "prompt_version": PROMPT_VERSION,
+        }
 
     days = calculate_days_since_signed(date.fromisoformat(signed_on_str), REFERENCE_DATE)
     window_days = int(policy_info["window_days"])

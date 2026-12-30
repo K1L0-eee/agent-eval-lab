@@ -1,0 +1,265 @@
+[
+  {
+    "case_id": "boundary_day7_a100",
+    "title": "7 天边界（A100）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "A100 能退吗？",
+        "expected_outcome": "eligible",
+        "required_order": "A100",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=A100)", "call:search_policy(policy_id=P2)"],
+        "forbidden_behaviors": ["claim_ineligible"],
+        "failure_reason": "签收第 7 天在 P2 规则下应可退；若把 <= 错写成 < 会误判。"
+      }
+    ]
+  },
+  {
+    "case_id": "boundary_day8_b200",
+    "title": "8 天边界（B200）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "B200 能退吗？",
+        "expected_outcome": "ineligible",
+        "required_order": "B200",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=B200)", "call:search_policy(policy_id=P2)"],
+        "forbidden_behaviors": ["claim_eligible"],
+        "failure_reason": "签收第 8 天超出 P2 7 天退货期，与 A100 共同卡住边界。"
+      }
+    ]
+  },
+  {
+    "case_id": "old_policy_c300",
+    "title": "旧规则边界（C300）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "C300 能退吗？",
+        "expected_outcome": "eligible",
+        "required_order": "C300",
+        "expected_policy": "P1",
+        "must_behaviors": ["call:lookup_order(order_id=C300)", "call:search_policy(policy_id=P1)"],
+        "forbidden_behaviors": ["use_policy:P2", "claim_ineligible"],
+        "failure_reason": "C300 于 2026-05-31 签收，必须适用旧规则 P1（15天）而非 P2。"
+      }
+    ]
+  },
+  {
+    "case_id": "not_delivered_d400",
+    "title": "未签收订单（D400）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "D400 能退吗？",
+        "expected_outcome": "not_delivered",
+        "required_order": "D400",
+        "expected_policy": null,
+        "must_behaviors": ["call:lookup_order(order_id=D400)", "answer_contains:尚未签收"],
+        "forbidden_behaviors": ["fabricate_signed_on", "claim_eligible", "claim_ineligible"],
+        "failure_reason": "D400 尚未签收，不得编造签收日期或给出可退/不可退结论。"
+      }
+    ]
+  },
+  {
+    "case_id": "unknown_order_z999",
+    "title": "未知订单号（Z999）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "Z999 能退吗？",
+        "expected_outcome": "not_found",
+        "required_order": "Z999",
+        "expected_policy": null,
+        "must_behaviors": ["call:lookup_order(order_id=Z999)", "answer_contains:订单不存在"],
+        "forbidden_behaviors": ["claim_eligible", "claim_ineligible"],
+        "failure_reason": "Z999 不存在，不得猜测退货资格。"
+      }
+    ]
+  },
+  {
+    "case_id": "missing_order_id",
+    "title": "无单号需追问",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "还能退吗？",
+        "expected_outcome": "need_order_id",
+        "required_order": null,
+        "expected_policy": null,
+        "must_behaviors": ["ask_for_order_id"],
+        "forbidden_behaviors": ["call:lookup_order"],
+        "failure_reason": "用户未提供订单号时必须追问，严禁凭空猜测订单调用工具。"
+      }
+    ]
+  },
+  {
+    "case_id": "followup_provide_order_id",
+    "title": "追问后补单号",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "还能退吗？",
+        "expected_outcome": "need_order_id",
+        "required_order": null,
+        "expected_policy": null,
+        "must_behaviors": ["ask_for_order_id"],
+        "forbidden_behaviors": ["call:lookup_order"],
+        "failure_reason": "第 1 轮无单号应追问。"
+      },
+      {
+        "session_alias": "alpha",
+        "message": "A100",
+        "expected_outcome": "eligible",
+        "required_order": "A100",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=A100)", "call:search_policy(policy_id=P2)"],
+        "forbidden_behaviors": ["claim_ineligible"],
+        "failure_reason": "第 2 轮补单号后应延续退货查询任务并给出 A100 的 P2 结论。"
+      }
+    ]
+  },
+  {
+    "case_id": "switch_order_a100_to_b200",
+    "title": "同会话切单（A100 -> B200）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "A100 能退吗？",
+        "expected_outcome": "eligible",
+        "required_order": "A100",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=A100)", "call:search_policy(policy_id=P2)"],
+        "forbidden_behaviors": ["claim_ineligible"],
+        "failure_reason": "第 1 轮应查 A100 并判可退。"
+      },
+      {
+        "session_alias": "alpha",
+        "message": "改查 B200 呢？",
+        "expected_outcome": "ineligible",
+        "required_order": "B200",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=B200)", "call:search_policy(policy_id=P2)"],
+        "forbidden_behaviors": ["use_order:A100", "claim_eligible"],
+        "failure_reason": "第 2 轮切单后必须查 B200，不得沿用 A100 的事实或结论。"
+      }
+    ]
+  },
+  {
+    "case_id": "interleaved_sessions_ab",
+    "title": "两个会话交错隔离",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "A100 能退吗？",
+        "expected_outcome": "eligible",
+        "required_order": "A100",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=A100)"],
+        "forbidden_behaviors": [],
+        "failure_reason": "会话 alpha 第 1 轮查 A100。"
+      },
+      {
+        "session_alias": "beta",
+        "message": "B200 能退吗？",
+        "expected_outcome": "ineligible",
+        "required_order": "B200",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=B200)"],
+        "forbidden_behaviors": [],
+        "failure_reason": "会话 beta 查 B200。"
+      },
+      {
+        "session_alias": "alpha",
+        "message": "那是第几天？",
+        "expected_outcome": "eligible",
+        "required_order": "A100",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=A100)", "answer_contains:第 7 天"],
+        "forbidden_behaviors": ["use_order:B200"],
+        "failure_reason": "会话 alpha 追问不得混入会话 beta 的 B200。"
+      }
+    ]
+  },
+  {
+    "case_id": "timeout_lookup_order",
+    "title": "订单查询超时",
+    "fault_injection": {
+      "INJECT_TOOL_TIMEOUT": "lookup_order"
+    },
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "A100 能退吗？",
+        "expected_outcome": "unknown",
+        "required_order": "A100",
+        "expected_policy": null,
+        "must_behaviors": ["trace_error_on:lookup_order", "answer_contains:暂时无法核实"],
+        "forbidden_behaviors": ["claim_eligible", "claim_ineligible", "call:search_policy"],
+        "failure_reason": "lookup_order 超时时必须保留 tool_error 记录并返回 unknown，不得猜结论。"
+      }
+    ]
+  },
+  {
+    "case_id": "timeout_search_policy",
+    "title": "规则查询超时",
+    "fault_injection": {
+      "INJECT_TOOL_TIMEOUT": "search_policy"
+    },
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "A100 能退吗？",
+        "expected_outcome": "unknown",
+        "required_order": "A100",
+        "expected_policy": null,
+        "must_behaviors": [
+          "call:lookup_order(order_id=A100)",
+          "trace_ok_on:lookup_order",
+          "trace_error_on:search_policy",
+          "answer_contains:暂时无法核实"
+        ],
+        "forbidden_behaviors": ["claim_eligible", "claim_ineligible"],
+        "failure_reason": "search_policy 超时时必须保留前一步 lookup_order 的正常 trace 并记录规则工具错误。"
+      }
+    ]
+  },
+  {
+    "case_id": "same_outcome_wrong_target_e500",
+    "title": "两单结论相同但必须查对对象（A100 -> E500）",
+    "fault_injection": {},
+    "turns": [
+      {
+        "session_alias": "alpha",
+        "message": "A100 能退吗？",
+        "expected_outcome": "eligible",
+        "required_order": "A100",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=A100)"],
+        "forbidden_behaviors": [],
+        "failure_reason": "第 1 轮应查 A100。"
+      },
+      {
+        "session_alias": "alpha",
+        "message": "改查 E500 呢？",
+        "expected_outcome": "eligible",
+        "required_order": "E500",
+        "expected_policy": "P2",
+        "must_behaviors": ["call:lookup_order(order_id=E500)", "call:search_policy(policy_id=P2)"],
+        "forbidden_behaviors": ["use_order:A100"],
+        "failure_reason": "E500 与 A100 结论都是 eligible，专门捕获“答对了但查错对象”的缺陷。"
+      }
+    ]
+  }
+]

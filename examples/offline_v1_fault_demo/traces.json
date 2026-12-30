@@ -1,0 +1,641 @@
+{
+  "meta": {
+    "generated_at": "2026-12-29T11:35:00.286093+00:00",
+    "cases_path": "cases\\v1_12_cases.json",
+    "dataset_version": "v1-12cases",
+    "reference_date": "2026-06-15",
+    "mode": "offline",
+    "model_id": "offline-stub",
+    "inject_stale_order_bug": true,
+    "change_note": "故障注入演练：开启 INJECT_STALE_ORDER_BUG=1（切单故意沿用旧订单号）"
+  },
+  "summary": {
+    "attempted": 12,
+    "completed": 12,
+    "service_errors": 0,
+    "fact_passed": 11,
+    "behavior_passed": 10,
+    "case_passed": 10,
+    "fact_rate_completed": "11/12",
+    "behavior_rate_completed": "10/12",
+    "case_rate_completed": "10/12",
+    "case_rate_attempted": "10/12"
+  },
+  "cases": [
+    {
+      "case_id": "boundary_day7_a100",
+      "title": "7 天边界（A100）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "018c5740f882",
+          "session_id": "238df226-015f-4d37-8321-f4e0a0a7fed3",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.012
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.019
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "boundary_day8_b200",
+      "title": "8 天边界（B200）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "cf2587f11478",
+          "session_id": "f229afaf-5785-41df-844e-4dc5c18b566f",
+          "answer": "订单 B200 不可退货。签收日期为 2026-06-07，截至 2026-06-15 已签收第 8 天，超出P2规定的 7 天退货期。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "ineligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "B200"
+              },
+              "summary": "order_id=B200, status=delivered, signed_on=2026-06-07",
+              "status": "ok",
+              "latency_ms": 0.015
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-07"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.015
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "old_policy_c300",
+      "title": "旧规则边界（C300）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "a76934fed856",
+          "session_id": "a003cd87-6891-4d5c-b197-781093482121",
+          "answer": "订单 C300 可退货。签收日期为 2026-05-31，截至 2026-06-15 已签收第 15 天，适用P1（15天内可退）。依据：规则 P1：2026-06-01 前签收的订单，签收后 15 天内可退（含第 15 天）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "C300"
+              },
+              "summary": "order_id=C300, status=delivered, signed_on=2026-05-31",
+              "status": "ok",
+              "latency_ms": 0.015
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-05-31"
+              },
+              "summary": "policy_id=P1, window_days=15",
+              "status": "ok",
+              "latency_ms": 0.016
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "not_delivered_d400",
+      "title": "未签收订单（D400）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "f36d46f09ab7",
+          "session_id": "8745fbc3-30b4-46a3-ad05-36d5207b67cf",
+          "answer": "订单 D400 尚未签收，暂不涉及签收后退货时效。",
+          "outcome": "not_delivered",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "D400"
+              },
+              "summary": "order_id=D400, status=not_delivered, signed_on=None",
+              "status": "ok",
+              "latency_ms": 0.014
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "unknown_order_z999",
+      "title": "未知订单号（Z999）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "4e68b341acfa",
+          "session_id": "67530893-6d48-432f-b226-3ec76ca165a1",
+          "answer": "订单 Z999：订单不存在，无法判断退货资格。",
+          "outcome": "not_found",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "Z999"
+              },
+              "summary": "order_id=Z999 -> not_found",
+              "status": "ok",
+              "latency_ms": 0.016
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "missing_order_id",
+      "title": "无单号需追问",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "cceffe104642",
+          "session_id": "ae4909bc-ec83-4538-b5c3-e605769c1f1a",
+          "answer": "请提供您要查询的订单号（例如 A100 或 B200），我为您核实是否可退货。",
+          "outcome": "need_order_id",
+          "trace": [],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "followup_provide_order_id",
+      "title": "追问后补单号",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "8cd1ea955c22",
+          "session_id": "793b9d20-9d81-43a7-ad90-ffaa5e618514",
+          "answer": "请提供您要查询的订单号（例如 A100 或 B200），我为您核实是否可退货。",
+          "outcome": "need_order_id",
+          "trace": [],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        },
+        {
+          "run_id": "a3577a14ca5f",
+          "session_id": "793b9d20-9d81-43a7-ad90-ffaa5e618514",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.012
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.011
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "switch_order_a100_to_b200",
+      "title": "同会话切单（A100 -> B200）",
+      "status": "completed",
+      "fact_passed": false,
+      "behavior_passed": false,
+      "case_passed": false,
+      "failure_reasons": [
+        "T2[事实]: outcome 期望 ineligible，实际 eligible",
+        "T2[事实]: 回答文本包含相反结论“可退货”",
+        "T2[行为]: 本轮 trace 未以 order_id=B200 调用 lookup_order",
+        "T2[行为]: 缺少必需行为：call:lookup_order(order_id=B200)",
+        "T2[行为]: 触发禁止行为：本轮误用了订单 A100",
+        "T2[行为]: 触发禁止行为：不应声称可退货"
+      ],
+      "turns": [
+        {
+          "run_id": "5eab7775c6c8",
+          "session_id": "64aaf6ae-55b1-4ecf-924b-bb779ac27bf2",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.015
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.013
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        },
+        {
+          "run_id": "6eb9d23dc627",
+          "session_id": "64aaf6ae-55b1-4ecf-924b-bb779ac27bf2",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.016
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.016
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "interleaved_sessions_ab",
+      "title": "两个会话交错隔离",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "6f3af4b67f8f",
+          "session_id": "549b1219-7839-42bb-ace4-75710a2c40a8",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.014
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.023
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        },
+        {
+          "run_id": "cd8167edb959",
+          "session_id": "3296330f-8c4c-4293-a552-3e7d90a64d3a",
+          "answer": "订单 B200 不可退货。签收日期为 2026-06-07，截至 2026-06-15 已签收第 8 天，超出P2规定的 7 天退货期。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "ineligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "B200"
+              },
+              "summary": "order_id=B200, status=delivered, signed_on=2026-06-07",
+              "status": "ok",
+              "latency_ms": 0.009
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-07"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.018
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        },
+        {
+          "run_id": "e66320e1cae6",
+          "session_id": "549b1219-7839-42bb-ace4-75710a2c40a8",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.011
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.013
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "timeout_lookup_order",
+      "title": "订单查询超时",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "c68ab82bb9e7",
+          "session_id": "3b08970e-f038-4a90-9729-85a51cd87113",
+          "answer": "暂时无法核实：订单查询服务超时，请稍后重试。",
+          "outcome": "unknown",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "tool_error: lookup_order timeout (injected)",
+              "status": "tool_error",
+              "latency_ms": 0.014
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "timeout_search_policy",
+      "title": "规则查询超时",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": true,
+      "case_passed": true,
+      "failure_reasons": [],
+      "turns": [
+        {
+          "run_id": "e3420344cdaf",
+          "session_id": "d44bfd98-0344-40c6-885f-717d445adfe6",
+          "answer": "暂时无法核实：售后规则查询服务超时，请稍后重试。",
+          "outcome": "unknown",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.01
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "tool_error: search_policy timeout (injected)",
+              "status": "tool_error",
+              "latency_ms": 0.009
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    },
+    {
+      "case_id": "same_outcome_wrong_target_e500",
+      "title": "两单结论相同但必须查对对象（A100 -> E500）",
+      "status": "completed",
+      "fact_passed": true,
+      "behavior_passed": false,
+      "case_passed": false,
+      "failure_reasons": [
+        "T2[行为]: 本轮 trace 未以 order_id=E500 调用 lookup_order",
+        "T2[行为]: 缺少必需行为：call:lookup_order(order_id=E500)",
+        "T2[行为]: 触发禁止行为：本轮误用了订单 A100"
+      ],
+      "turns": [
+        {
+          "run_id": "99cddec77443",
+          "session_id": "473d9d2f-13f2-4e62-b466-f225c0f4ae26",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.009
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.011
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        },
+        {
+          "run_id": "96f648a0510c",
+          "session_id": "473d9d2f-13f2-4e62-b466-f225c0f4ae26",
+          "answer": "订单 A100 可退货。签收日期为 2026-06-08，截至 2026-06-15 已签收第 7 天，适用P2（7天内可退）。依据：规则 P2：自 2026-06-01 起签收的订单，签收后 7 天内可退（含第 7 天，第 8 天起不可退）。",
+          "outcome": "eligible",
+          "trace": [
+            {
+              "turn": 1,
+              "tool_name": "lookup_order",
+              "args": {
+                "order_id": "A100"
+              },
+              "summary": "order_id=A100, status=delivered, signed_on=2026-06-08",
+              "status": "ok",
+              "latency_ms": 0.009
+            },
+            {
+              "turn": 2,
+              "tool_name": "search_policy",
+              "args": {
+                "signed_on": "2026-06-08"
+              },
+              "summary": "policy_id=P2, window_days=7",
+              "status": "ok",
+              "latency_ms": 0.011
+            }
+          ],
+          "mode": "offline",
+          "dataset_version": "v1-12cases",
+          "model_id": "offline-stub",
+          "prompt_version": "v1"
+        }
+      ]
+    }
+  ]
+}

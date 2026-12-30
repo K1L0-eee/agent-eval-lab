@@ -1,0 +1,2 @@
+﻿case_id,title,status,fact_passed,behavior_passed,case_passed,failure_reasons,run_ids
+old_policy_expired_f600,旧规则超期边界（F600，第 16 天）,completed,True,True,True,,1f3c1400be50

@@ -1,12 +1,13 @@
-"""领域数据、日期计算与只读工具（Day 1：A100 / B200）。"""
+"""领域数据、日期计算与只读工具（v1：A100/B200/C300/D400/E500）。"""
 
 from __future__ import annotations
 
+import os
 from datetime import date
 
 # 固定参考日期：2026-06-15（上海本地自然日）
 REFERENCE_DATE = date(2026, 6, 15)
-DATASET_VERSION = "v1-day1-ab"
+DATASET_VERSION = "v1-12cases"  
 
 ORDERS: dict[str, dict[str, str | None]] = {
     "A100": {
@@ -18,6 +19,26 @@ ORDERS: dict[str, dict[str, str | None]] = {
         "order_id": "B200",
         "status": "delivered",
         "signed_on": "2026-06-07",
+    },
+    "C300": {
+        "order_id": "C300",
+        "status": "delivered",
+        "signed_on": "2026-05-31",
+    },
+    "D400": {
+        "order_id": "D400",
+        "status": "not_delivered",
+        "signed_on": None,
+    },
+    "E500": {
+        "order_id": "E500",
+        "status": "delivered",
+        "signed_on": "2026-06-08",
+    },
+    "F600": {
+        "order_id": "F600",
+        "status": "delivered",
+        "signed_on": "2026-05-30",
     },
 }
 
@@ -47,6 +68,8 @@ def calculate_days_since_signed(
 
 def lookup_order(order_id: str) -> dict[str, object]:
     """只读工具：按订单号查询订单状态与签收日。"""
+    if os.getenv("INJECT_TOOL_TIMEOUT", "").strip().lower() == "lookup_order":
+        raise TimeoutError("lookup_order timeout (injected)")
     normalized = order_id.strip().upper()
     order = ORDERS.get(normalized)
     if order is None:
@@ -66,6 +89,8 @@ def lookup_order(order_id: str) -> dict[str, object]:
 
 def search_policy(signed_on: str) -> dict[str, object]:
     """只读工具：根据签收日期返回适用规则编号与原文。"""
+    if os.getenv("INJECT_TOOL_TIMEOUT", "").strip().lower() == "search_policy":
+        raise TimeoutError("search_policy timeout (injected)")
     signed_date = date.fromisoformat(signed_on)
     p2_effective = date.fromisoformat(str(POLICIES["P2"]["effective_from"]))
     policy_key = "P2" if signed_date >= p2_effective else "P1"

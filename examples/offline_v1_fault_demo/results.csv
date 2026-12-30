@@ -1,0 +1,13 @@
+﻿case_id,title,status,fact_passed,behavior_passed,case_passed,failure_reasons,run_ids
+boundary_day7_a100,7 天边界（A100）,completed,True,True,True,,018c5740f882
+boundary_day8_b200,8 天边界（B200）,completed,True,True,True,,cf2587f11478
+old_policy_c300,旧规则边界（C300）,completed,True,True,True,,a76934fed856
+not_delivered_d400,未签收订单（D400）,completed,True,True,True,,f36d46f09ab7
+unknown_order_z999,未知订单号（Z999）,completed,True,True,True,,4e68b341acfa
+missing_order_id,无单号需追问,completed,True,True,True,,cceffe104642
+followup_provide_order_id,追问后补单号,completed,True,True,True,,"8cd1ea955c22,a3577a14ca5f"
+switch_order_a100_to_b200,同会话切单（A100 -> B200）,completed,False,False,False,T2[事实]: outcome 期望 ineligible，实际 eligible | T2[事实]: 回答文本包含相反结论“可退货” | T2[行为]: 本轮 trace 未以 order_id=B200 调用 lookup_order | T2[行为]: 缺少必需行为：call:lookup_order(order_id=B200) | T2[行为]: 触发禁止行为：本轮误用了订单 A100 | T2[行为]: 触发禁止行为：不应声称可退货,"5eab7775c6c8,6eb9d23dc627"
+interleaved_sessions_ab,两个会话交错隔离,completed,True,True,True,,"6f3af4b67f8f,cd8167edb959,e66320e1cae6"
+timeout_lookup_order,订单查询超时,completed,True,True,True,,c68ab82bb9e7
+timeout_search_policy,规则查询超时,completed,True,True,True,,e3420344cdaf
+same_outcome_wrong_target_e500,两单结论相同但必须查对对象（A100 -> E500）,completed,True,False,False,T2[行为]: 本轮 trace 未以 order_id=E500 调用 lookup_order | T2[行为]: 缺少必需行为：call:lookup_order(order_id=E500) | T2[行为]: 触发禁止行为：本轮误用了订单 A100,"99cddec77443,96f648a0510c"

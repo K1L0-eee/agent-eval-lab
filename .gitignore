@@ -8,3 +8,8 @@ __pycache__/
 
 *.xlsx
 *.ics
+
+PROJECT_REVIEW_FOR_CHATGPT.md
+UPGRADE_PLAN_BRIEF_FOR_CHATGPT.md
+V2_EXECUTION_PLAN_FOR_GEMINI.md
+artifacts/

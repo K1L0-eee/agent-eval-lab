@@ -81,6 +81,23 @@ def test_fault_injection_stale_order_demo(monkeypatch, tmp_path) -> None:
     assert run2["trace"][0]["args"]["order_id"] == "A100"
     assert run2["outcome"] == "eligible"
 
+
+def test_chinese_adjacent_order_id_no_space(monkeypatch, tmp_path) -> None:
+    """回归测试（用户手动探索发现的真实 Bug）：中文紧贴订单号无空格时也能正确识别。"""
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "test_nospace.db"))
+    monkeypatch.setenv("INJECT_STALE_ORDER_BUG", "0")
+    client = TestClient(app)
+
+    r1 = client.post("/runs", json={"session_id": "s-nospace", "message": "A100能退吗"})
+    assert r1.status_code == 201
+    assert r1.json()["outcome"] == "eligible"
+    assert r1.json()["trace"][0]["args"]["order_id"] == "A100"
+
+    r2 = client.post("/runs", json={"session_id": "s-nospace", "message": "改查B200呢"})
+    assert r2.status_code == 201
+    assert r2.json()["outcome"] == "ineligible"
+    assert r2.json()["trace"][0]["args"]["order_id"] == "B200"
+
 def test_unknown_order_offline(monkeypatch, tmp_path) -> None:
     """离线测试：未知订单 Z999 返回 201 且 outcome 为 not_found。"""
     monkeypatch.setenv("DB_PATH", str(tmp_path / "test_unknown.db"))
